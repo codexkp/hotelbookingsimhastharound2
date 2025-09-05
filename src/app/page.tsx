@@ -8,7 +8,7 @@ export default function Home() {
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-3">
             <Tent className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">TentBed Analyzer</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Kumbh Mela Navigator</h1>
           </div>
         </div>
       </header>
@@ -20,7 +20,7 @@ export default function Home() {
       <footer className="border-t bg-card">
         <div className="container mx-auto flex h-16 items-center justify-center px-4 md:px-6">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} TentBed Analyzer. All rights reserved.
+            &copy; {new Date().getFullYear()} Kumbh Mela Navigator. All rights reserved.
           </p>
         </div>
       </footer>
