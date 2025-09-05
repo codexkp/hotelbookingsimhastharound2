@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Bed, Building2, Hospital, Tent } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const locations = [
   {
@@ -97,20 +98,24 @@ export default function AnalyzerPage() {
     }
 
   return (
-    <div className="space-y-8">
+    <Accordion type="multiple" className="w-full space-y-4">
         {Object.entries(groupedLocations).map(([type, locs]) => (
-            <div key={type}>
-                <h2 className="mb-4 flex items-center text-2xl font-bold tracking-tight text-foreground">
-                    {getIconForType(type)}
-                    {type}s
-                </h2>
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                    {locs.map((loc, index) => (
-                        <LocationCard key={index} locationData={loc} />
-                    ))}
-                </div>
-            </div>
+            <AccordionItem value={type} key={type} className="rounded-lg border bg-card px-4 text-card-foreground shadow-sm">
+                <AccordionTrigger className="py-4 text-2xl font-bold tracking-tight text-foreground hover:no-underline">
+                    <div className="flex items-center">
+                        {getIconForType(type)}
+                        {type}s
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-4">
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                        {locs.map((loc, index) => (
+                            <LocationCard key={index} locationData={loc} />
+                        ))}
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
         ))}
-    </div>
+    </Accordion>
   );
 }
