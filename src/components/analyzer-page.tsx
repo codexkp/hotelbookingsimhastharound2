@@ -12,8 +12,9 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
-const locations = [
+const initialLocations = [
   {
+    id: 1,
     type: 'Akhada Tent',
     name: 'Juna Akhada Camp',
     location: 'Sector 5, Near Triveni Sangam',
@@ -23,6 +24,7 @@ const locations = [
     phone: '+91 123 456 7890',
   },
   {
+    id: 2,
     type: 'Hotel',
     name: 'Hotel Prayag Inn',
     location: 'Civil Lines, Prayagraj',
@@ -36,6 +38,7 @@ const locations = [
     phone: '+91 987 654 3210',
   },
   {
+    id: 3,
     type: 'Akhada Tent',
     name: 'Niranjani Akhada Camp',
     location: 'Sector 8, Kumbh Mela Area',
@@ -46,7 +49,7 @@ const locations = [
   },
 ];
 
-const LocationCard = ({ locationData }) => {
+const LocationCard = ({ locationData, onBook }) => {
   const { toast } = useToast();
   const [bedsToBook, setBedsToBook] = React.useState(1);
   const [mobileNumber, setMobileNumber] = React.useState('');
@@ -90,10 +93,12 @@ const LocationCard = ({ locationData }) => {
       });
       return;
     }
+
+    onBook(locationData.id, bedsToBook, isHotel ? roomType : undefined);
     
     toast({
       title: "Booking Successful!",
-      description: `Booked ${bedsToBook} bed(s)${isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''} at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
+      description: `Your booking for ${bedsToBook} bed(s)${isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''} at ${locationData.name} is confirmed. A confirmation has been sent to ${mobileNumber}.`,
     });
     handleOpenChange(false);
   };
@@ -106,6 +111,12 @@ const LocationCard = ({ locationData }) => {
       return newValue;
     });
   };
+
+  React.useEffect(() => {
+    if (availability < bedsToBook) {
+      setBedsToBook(Math.max(1, availability));
+    }
+  }, [availability, bedsToBook]);
 
   React.useEffect(() => {
     if (isHotel) {
@@ -296,6 +307,37 @@ const LocationCard = ({ locationData }) => {
 };
 
 export default function AnalyzerPage() {
+    const [locations, setLocations] = React.useState(initialLocations);
+
+    const handleBooking = (locationId: number, bedsToBook: number, roomType?: string) => {
+        setLocations(currentLocations => 
+            currentLocations.map(loc => {
+                if (loc.id === locationId) {
+                    const newLoc = { ...loc };
+                    if (newLoc.type === 'Hotel' && roomType && newLoc.rooms) {
+                        const updatedRooms = { ...newLoc.rooms };
+                        updatedRooms[roomType] = {
+                            ...updatedRooms[roomType],
+                            occupied: updatedRooms[roomType].occupied + bedsToBook
+                        };
+                        // We need to create a new object to make getters work
+                        return {
+                            ...newLoc,
+                            rooms: updatedRooms,
+                            get occupiedBeds() { return this.rooms.ac.occupied + this.rooms.nonAc.occupied; },
+                            get totalBeds() { return this.rooms.ac.total + this.rooms.nonAc.total; },
+                        };
+
+                    } else if (newLoc.type === 'Akhada Tent') {
+                        newLoc.occupiedBeds += bedsToBook;
+                    }
+                    return newLoc;
+                }
+                return loc;
+            })
+        );
+    };
+
     const groupedLocations = locations.reduce((acc, location) => {
         const type = location.type;
         if (!acc[type]) {
@@ -328,8 +370,8 @@ export default function AnalyzerPage() {
                 </AccordionTrigger>
                 <AccordionContent className="pt-4">
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                        {locs.map((loc, index) => (
-                            <LocationCard key={index} locationData={loc} />
+                        {locs.map((loc) => (
+                            <LocationCard key={loc.id} locationData={loc} onBook={handleBooking} />
                         ))}
                     </div>
                 </AccordionContent>
@@ -338,5 +380,3 @@ export default function AnalyzerPage() {
     </Accordion>
   );
 }
-
-  
