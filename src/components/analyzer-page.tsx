@@ -44,16 +44,28 @@ const locations = [
 const LocationCard = ({ locationData }) => {
   const { toast } = useToast();
   const [bedsToBook, setBedsToBook] = React.useState(1);
+  const [mobileNumber, setMobileNumber] = React.useState('');
   const [isDialogOpen, setDialogOpen] = React.useState(false);
   const availability = locationData.totalBeds - locationData.occupiedBeds;
   const occupancyPercentage = (locationData.occupiedBeds / locationData.totalBeds) * 100;
 
   const handleBooking = () => {
+    if (!mobileNumber.trim()) {
+      toast({
+        title: "Mobile Number Required",
+        description: "Please enter your mobile number to proceed.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     toast({
       title: "Booking Successful!",
-      description: `You have booked ${bedsToBook} bed(s) at ${locationData.name}.`,
+      description: `You have booked ${bedsToBook} bed(s) at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
     });
     setDialogOpen(false);
+    setMobileNumber('');
+    setBedsToBook(1);
   };
 
   const handleBedCountChange = (amount: number) => {
@@ -103,6 +115,20 @@ const LocationCard = ({ locationData }) => {
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="mobile" className="text-right">
+                  Mobile
+                </Label>
+                <div className="col-span-3">
+                  <Input 
+                    id="mobile" 
+                    value={mobileNumber}
+                    onChange={(e) => setMobileNumber(e.target.value)}
+                    placeholder="Your mobile number" 
+                    type="tel"
+                  />
+                </div>
+              </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="beds" className="text-right">
                   Beds
