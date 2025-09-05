@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Separator } from '@/components/ui/separator';
 
 const locations = [
   {
@@ -151,92 +150,143 @@ const LocationCard = ({ locationData }) => {
                 Follow the steps to complete your booking. Call <a href={`tel:${locationData.phone}`} className="font-semibold text-primary hover:underline">{locationData.phone}</a> for special requests.
               </DialogDescription>
             </DialogHeader>
+            
+            {/* Step 1: Select Room Type (Hotel) or Beds (Tent) */}
             {bookingStep === 1 && (
               <div className="grid gap-4 py-4">
-                {isHotel && (
-                  <>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right col-span-1">Room Type</Label>
-                      <div className="col-span-3">
-                        <RadioGroup defaultValue="nonAc" onValueChange={setRoomType} value={roomType} className="flex gap-4">
-                          <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="nonAc" id="r-non-ac" />
-                              <Label htmlFor="r-non-ac" className="flex items-center gap-1"><Thermometer className="w-4 h-4"/> Non-AC</Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="ac" id="r-ac" />
-                              <Label htmlFor="r-ac" className="flex items-center gap-1"><Snowflake className="w-4 h-4" /> AC</Label>
-                          </div>
-                        </RadioGroup>
-                      </div>
+                {isHotel ? (
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label className="text-right col-span-1">Room Type</Label>
+                    <div className="col-span-3">
+                      <RadioGroup defaultValue="nonAc" onValueChange={setRoomType} value={roomType} className="flex gap-4">
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="nonAc" id="r-non-ac" />
+                            <Label htmlFor="r-non-ac" className="flex items-center gap-1"><Thermometer className="w-4 h-4"/> Non-AC</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="ac" id="r-ac" />
+                            <Label htmlFor="r-ac" className="flex items-center gap-1"><Snowflake className="w-4 h-4" /> AC</Label>
+                        </div>
+                      </RadioGroup>
                     </div>
-                    <Separator />
-                  </>
-                )}
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="beds" className="text-right">
-                    Beds
-                  </Label>
-                  <div className="col-span-3 flex items-center gap-2">
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
-                      <Plus className="h-4 w-4" />
-                    </Button>
                   </div>
-                </div>
+                ) : (
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="beds" className="text-right">
+                      Beds
+                    </Label>
+                    <div className="col-span-3 flex items-center gap-2">
+                      <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
+                      <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 <div className="text-sm text-muted-foreground col-span-4 text-center">
                   Maximum available beds for {isHotel ? (roomType === 'ac' ? 'AC' : 'Non-AC') : 'selection'}: {availability}
                 </div>
               </div>
             )}
+
+            {/* Step 2: Select beds (Hotel) or Enter Details (Tent) */}
             {bookingStep === 2 && (
               <div className="grid gap-4 py-4">
-                 <div className="grid grid-cols-4 items-center gap-4">
+                {isHotel ? (
+                  <>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label className="text-right col-span-4">
+                        You have selected {roomType === 'ac' ? 'AC' : 'Non-AC'} room.
+                      </Label>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="beds" className="text-right">
+                        Beds
+                      </Label>
+                      <div className="col-span-3 flex items-center gap-2">
+                        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
+                        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                     <div className="text-sm text-muted-foreground col-span-4 text-center">
+                        Maximum available beds: {availability}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label className="text-right col-span-4">
+                        You are booking {bedsToBook} bed(s).
+                      </Label>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="mobile" className="text-right">Mobile</Label>
+                      <div className="col-span-3">
+                        <Input id="mobile" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} placeholder="Your mobile number" type="tel" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="aadhaar" className="text-right">Aadhaar</Label>
+                      <div className="col-span-3">
+                        <Input id="aadhaar" value={aadhaarNumber} onChange={(e) => setAadhaarNumber(e.target.value)} placeholder="Your Aadhaar number" type="text" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Step 3: Enter Details (Hotel) */}
+            {isHotel && bookingStep === 3 && (
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
                   <Label className="text-right col-span-4">
-                    You are booking {bedsToBook} bed(s){isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''}.
+                    You are booking {bedsToBook} bed(s) in {roomType === 'ac' ? 'AC' : 'Non-AC'} room.
                   </Label>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="mobile" className="text-right">
-                    Mobile
-                  </Label>
+                  <Label htmlFor="mobile" className="text-right">Mobile</Label>
                   <div className="col-span-3">
-                    <Input 
-                      id="mobile" 
-                      value={mobileNumber}
-                      onChange={(e) => setMobileNumber(e.target.value)}
-                      placeholder="Your mobile number" 
-                      type="tel"
-                    />
+                    <Input id="mobile" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} placeholder="Your mobile number" type="tel" />
                   </div>
                 </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="aadhaar" className="text-right">
-                    Aadhaar
-                  </Label>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="aadhaar" className="text-right">Aadhaar</Label>
                   <div className="col-span-3">
-                    <Input 
-                      id="aadhaar" 
-                      value={aadhaarNumber}
-                      onChange={(e) => setAadhaarNumber(e.target.value)}
-                      placeholder="Your Aadhaar number" 
-                      type="text"
-                    />
+                    <Input id="aadhaar" value={aadhaarNumber} onChange={(e) => setAadhaarNumber(e.target.value)} placeholder="Your Aadhaar number" type="text" />
                   </div>
                 </div>
               </div>
             )}
+
             <DialogFooter>
-                {bookingStep === 1 && <Button onClick={() => setBookingStep(2)} disabled={availability === 0}>Next</Button>}
-                {bookingStep === 2 && (
-                    <div className="flex justify-between w-full">
-                        <Button variant="outline" onClick={() => setBookingStep(1)}>Back</Button>
-                        <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
-                    </div>
-                )}
+              {bookingStep === 1 && <Button onClick={() => setBookingStep(2)} disabled={availability === 0}>Next</Button>}
+              
+              {bookingStep === 2 && (
+                <div className="flex justify-between w-full">
+                  <Button variant="outline" onClick={() => setBookingStep(1)}>Back</Button>
+                  {isHotel ? (
+                    <Button onClick={() => setBookingStep(3)} disabled={availability === 0}>Next</Button>
+                  ) : (
+                    <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
+                  )}
+                </div>
+              )}
+
+              {isHotel && bookingStep === 3 && (
+                <div className="flex justify-between w-full">
+                  <Button variant="outline" onClick={() => setBookingStep(2)}>Back</Button>
+                  <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
+                </div>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -289,4 +339,4 @@ export default function AnalyzerPage() {
   );
 }
 
-    
+  
