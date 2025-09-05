@@ -1,11 +1,12 @@
 'use server';
 
 import { z } from 'zod';
+import { generateComprehensiveReport } from '@/ai/flows/generate-comprehensive-report';
 import {
-  generateComprehensiveReport,
-  type GenerateComprehensiveReportOutput,
   GenerateComprehensiveReportInputSchema,
-} from '@/ai/flows/generate-comprehensive-report';
+  type GenerateComprehensiveReportOutput,
+} from '@/ai/flows/schemas';
+
 
 export interface AnalyzerState {
   report?: GenerateComprehensiveReportOutput;

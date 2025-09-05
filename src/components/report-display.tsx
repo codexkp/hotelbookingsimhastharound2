@@ -1,6 +1,6 @@
 "use client";
 
-import type { GenerateComprehensiveReportOutput } from "@/ai/flows/generate-comprehensive-report";
+import type { GenerateComprehensiveReportOutput } from "@/ai/flows/schemas";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ListChecks } from "lucide-react";
 
