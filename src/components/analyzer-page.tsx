@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import { Bed, Building2, Tent, Phone, Plus, Minus } from 'lucide-react';
+import { Bed, Building2, Tent, Phone, Plus, Minus, Thermometer, Snowflake } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Separator } from '@/components/ui/separator';
 
 const locations = [
   {
@@ -25,8 +27,12 @@ const locations = [
     type: 'Hotel',
     name: 'Hotel Prayag Inn',
     location: 'Civil Lines, Prayagraj',
-    occupiedBeds: 60,
-    totalBeds: 75,
+    rooms: {
+      ac: { occupied: 20, total: 30 },
+      nonAc: { occupied: 40, total: 45 },
+    },
+    get occupiedBeds() { return this.rooms.ac.occupied + this.rooms.nonAc.occupied; },
+    get totalBeds() { return this.rooms.ac.total + this.rooms.nonAc.total; },
     icon: <Building2 className="h-8 w-8 text-accent" />,
     phone: '+91 987 654 3210',
   },
@@ -48,14 +54,25 @@ const LocationCard = ({ locationData }) => {
   const [aadhaarNumber, setAadhaarNumber] = React.useState('');
   const [bookingStep, setBookingStep] = React.useState(1);
   const [isDialogOpen, setDialogOpen] = React.useState(false);
-  const availability = locationData.totalBeds - locationData.occupiedBeds;
-  const occupancyPercentage = (locationData.occupiedBeds / locationData.totalBeds) * 100;
+  const [roomType, setRoomType] = React.useState('nonAc');
+
+  const isHotel = locationData.type === 'Hotel';
+  
+  const availability = isHotel 
+    ? (locationData.rooms[roomType]?.total || 0) - (locationData.rooms[roomType]?.occupied || 0)
+    : locationData.totalBeds - locationData.occupiedBeds;
+  
+  const totalBedsForOccupancy = isHotel ? locationData.totalBeds : locationData.totalBeds;
+  const occupiedBedsForOccupancy = isHotel ? locationData.occupiedBeds : locationData.occupiedBeds;
+  const occupancyPercentage = (occupiedBedsForOccupancy / totalBedsForOccupancy) * 100;
+  const totalAvailability = locationData.totalBeds - locationData.occupiedBeds;
 
   const resetBookingState = () => {
     setBedsToBook(1);
     setMobileNumber('');
     setAadhaarNumber('');
     setBookingStep(1);
+    setRoomType('nonAc');
   }
 
   const handleOpenChange = (open: boolean) => {
@@ -77,7 +94,7 @@ const LocationCard = ({ locationData }) => {
     
     toast({
       title: "Booking Successful!",
-      description: `Booked ${bedsToBook} bed(s) at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
+      description: `Booked ${bedsToBook} bed(s)${isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''} at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
     });
     handleOpenChange(false);
   };
@@ -90,6 +107,12 @@ const LocationCard = ({ locationData }) => {
       return newValue;
     });
   };
+
+  React.useEffect(() => {
+    if (isHotel) {
+      setBedsToBook(1); // Reset beds to book when room type changes
+    }
+  }, [roomType, isHotel]);
 
   return (
     <Card>
@@ -105,7 +128,7 @@ const LocationCard = ({ locationData }) => {
           <div className="mb-2 flex items-center justify-between font-medium">
             <span className='flex items-center gap-2'><Bed className="h-4 w-4 text-muted-foreground" /> Availability</span>
             <span>
-              <span className="text-lg font-bold text-primary">{availability}</span>
+              <span className="text-lg font-bold text-primary">{totalAvailability}</span>
               <span className="text-sm text-muted-foreground">/{locationData.totalBeds} Beds</span>
             </span>
           </div>
@@ -117,19 +140,39 @@ const LocationCard = ({ locationData }) => {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
-            <Button className="w-full" disabled={availability === 0}>
-              {availability > 0 ? 'Book Now' : 'Fully Booked'}
+            <Button className="w-full" disabled={totalAvailability === 0}>
+              {totalAvailability > 0 ? 'Book Now' : 'Fully Booked'}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Book Beds at {locationData.name}</DialogTitle>
+              <DialogTitle>Book at {locationData.name}</DialogTitle>
               <DialogDescription>
                 Follow the steps to complete your booking. Call <a href={`tel:${locationData.phone}`} className="font-semibold text-primary hover:underline">{locationData.phone}</a> for special requests.
               </DialogDescription>
             </DialogHeader>
             {bookingStep === 1 && (
               <div className="grid gap-4 py-4">
+                {isHotel && (
+                  <>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label className="text-right col-span-1">Room Type</Label>
+                      <div className="col-span-3">
+                        <RadioGroup defaultValue="nonAc" onValueChange={setRoomType} value={roomType} className="flex gap-4">
+                          <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="nonAc" id="r-non-ac" />
+                              <Label htmlFor="r-non-ac" className="flex items-center gap-1"><Thermometer className="w-4 h-4"/> Non-AC</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="ac" id="r-ac" />
+                              <Label htmlFor="r-ac" className="flex items-center gap-1"><Snowflake className="w-4 h-4" /> AC</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
+                    <Separator />
+                  </>
+                )}
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="beds" className="text-right">
                     Beds
@@ -145,7 +188,7 @@ const LocationCard = ({ locationData }) => {
                   </div>
                 </div>
                 <div className="text-sm text-muted-foreground col-span-4 text-center">
-                  Maximum available beds: {availability}
+                  Maximum available beds for {isHotel ? (roomType === 'ac' ? 'AC' : 'Non-AC') : 'selection'}: {availability}
                 </div>
               </div>
             )}
@@ -153,7 +196,7 @@ const LocationCard = ({ locationData }) => {
               <div className="grid gap-4 py-4">
                  <div className="grid grid-cols-4 items-center gap-4">
                   <Label className="text-right col-span-4">
-                    You are booking {bedsToBook} bed(s).
+                    You are booking {bedsToBook} bed(s){isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''}.
                   </Label>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
@@ -187,7 +230,7 @@ const LocationCard = ({ locationData }) => {
               </div>
             )}
             <DialogFooter>
-                {bookingStep === 1 && <Button onClick={() => setBookingStep(2)}>Next</Button>}
+                {bookingStep === 1 && <Button onClick={() => setBookingStep(2)} disabled={availability === 0}>Next</Button>}
                 {bookingStep === 2 && (
                     <div className="flex justify-between w-full">
                         <Button variant="outline" onClick={() => setBookingStep(1)}>Back</Button>
@@ -245,3 +288,5 @@ export default function AnalyzerPage() {
     </Accordion>
   );
 }
+
+    
