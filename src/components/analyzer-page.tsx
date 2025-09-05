@@ -1,10 +1,15 @@
 "use client";
 
 import * as React from 'react';
-import { Bed, Building2, Hospital, Tent } from 'lucide-react';
+import { Bed, Building2, Tent, Phone, Plus, Minus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 const locations = [
   {
@@ -14,14 +19,7 @@ const locations = [
     occupiedBeds: 80,
     totalBeds: 100,
     icon: <Tent className="h-8 w-8 text-primary" />,
-  },
-  {
-    type: 'Hospital',
-    name: 'Swaroop Rani Nehru Hospital',
-    location: 'Prayagraj City',
-    occupiedBeds: 450,
-    totalBeds: 500,
-    icon: <Hospital className="h-8 w-8 text-destructive" />,
+    phone: '+91 123 456 7890',
   },
   {
     type: 'Hotel',
@@ -30,6 +28,7 @@ const locations = [
     occupiedBeds: 60,
     totalBeds: 75,
     icon: <Building2 className="h-8 w-8 text-accent" />,
+    phone: '+91 987 654 3210',
   },
   {
     type: 'Akhada Tent',
@@ -38,12 +37,33 @@ const locations = [
     occupiedBeds: 45,
     totalBeds: 120,
     icon: <Tent className="h-8 w-8 text-primary" />,
+    phone: '+91 555 123 4567',
   },
 ];
 
 const LocationCard = ({ locationData }) => {
+  const { toast } = useToast();
+  const [bedsToBook, setBedsToBook] = React.useState(1);
+  const [isDialogOpen, setDialogOpen] = React.useState(false);
   const availability = locationData.totalBeds - locationData.occupiedBeds;
   const occupancyPercentage = (locationData.occupiedBeds / locationData.totalBeds) * 100;
+
+  const handleBooking = () => {
+    toast({
+      title: "Booking Successful!",
+      description: `You have booked ${bedsToBook} bed(s) at ${locationData.name}.`,
+    });
+    setDialogOpen(false);
+  };
+
+  const handleBedCountChange = (amount: number) => {
+    setBedsToBook(prev => {
+      const newValue = prev + amount;
+      if (newValue < 1) return 1;
+      if (newValue > availability) return availability;
+      return newValue;
+    });
+  };
 
   return (
     <Card>
@@ -69,6 +89,43 @@ const LocationCard = ({ locationData }) => {
             <span>{occupancyPercentage.toFixed(0)}% Full</span>
           </div>
         </div>
+        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="w-full" disabled={availability === 0}>
+              {availability > 0 ? 'Book Now' : 'Fully Booked'}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Book Beds at {locationData.name}</DialogTitle>
+              <DialogDescription>
+                Select the number of beds to book. Call <a href={`tel:${locationData.phone}`} className="font-semibold text-primary hover:underline">{locationData.phone}</a> for special requests.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="beds" className="text-right">
+                  Beds
+                </Label>
+                <div className="col-span-3 flex items-center gap-2">
+                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
+                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+               <div className="text-sm text-muted-foreground col-span-4 text-center">
+                Maximum available beds: {availability}
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
@@ -86,8 +143,6 @@ export default function AnalyzerPage() {
 
     const getIconForType = (type: string) => {
         switch (type) {
-            case 'Hospital':
-                return <Hospital className="mr-2 h-6 w-6 text-destructive" />;
             case 'Hotel':
                 return <Building2 className="mr-2 h-6 w-6 text-accent" />;
             case 'Akhada Tent':
@@ -98,7 +153,7 @@ export default function AnalyzerPage() {
     }
 
   return (
-    <Accordion type="multiple" className="w-full space-y-4">
+    <Accordion type="multiple" defaultValue={['Akhada Tent', 'Hotel']} className="w-full space-y-4">
         {Object.entries(groupedLocations).map(([type, locs]) => (
             <AccordionItem value={type} key={type} className="rounded-lg border bg-card px-4 text-card-foreground shadow-sm">
                 <AccordionTrigger className="py-4 text-2xl font-bold tracking-tight text-foreground hover:no-underline">
