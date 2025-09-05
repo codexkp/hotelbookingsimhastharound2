@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import { Bed, Building2, Tent, Phone, Plus, Minus, Thermometer, Snowflake } from 'lucide-react';
+import { Bed, Building2, Tent, Phone, Plus, Minus, Thermometer, Snowflake, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -97,8 +97,9 @@ const LocationCard = ({ locationData, onBook }) => {
     onBook(locationData.id, bedsToBook, isHotel ? roomType : undefined);
     
     toast({
-      title: "Booking Successful!",
-      description: `Your booking for ${bedsToBook} bed(s)${isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''} at ${locationData.name} is confirmed. A confirmation has been sent to ${mobileNumber}.`,
+        variant: "success",
+        title: "Booking Confirmed!",
+        description: `Your booking for ${bedsToBook} bed(s)${isHotel ? ` in ${roomType === 'ac' ? 'AC' : 'Non-AC'} room` : ''} at ${locationData.name} is confirmed.`,
     });
     handleOpenChange(false);
   };
