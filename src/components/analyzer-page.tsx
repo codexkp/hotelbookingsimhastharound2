@@ -45,15 +45,31 @@ const LocationCard = ({ locationData }) => {
   const { toast } = useToast();
   const [bedsToBook, setBedsToBook] = React.useState(1);
   const [mobileNumber, setMobileNumber] = React.useState('');
+  const [aadhaarNumber, setAadhaarNumber] = React.useState('');
+  const [bookingStep, setBookingStep] = React.useState(1);
   const [isDialogOpen, setDialogOpen] = React.useState(false);
   const availability = locationData.totalBeds - locationData.occupiedBeds;
   const occupancyPercentage = (locationData.occupiedBeds / locationData.totalBeds) * 100;
 
+  const resetBookingState = () => {
+    setBedsToBook(1);
+    setMobileNumber('');
+    setAadhaarNumber('');
+    setBookingStep(1);
+  }
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      resetBookingState();
+    }
+    setDialogOpen(open);
+  }
+
   const handleBooking = () => {
-    if (!mobileNumber.trim()) {
+    if (!mobileNumber.trim() || !aadhaarNumber.trim()) {
       toast({
-        title: "Mobile Number Required",
-        description: "Please enter your mobile number to proceed.",
+        title: "Details Required",
+        description: "Please enter your mobile and Aadhaar number.",
         variant: "destructive",
       });
       return;
@@ -61,11 +77,9 @@ const LocationCard = ({ locationData }) => {
     
     toast({
       title: "Booking Successful!",
-      description: `You have booked ${bedsToBook} bed(s) at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
+      description: `Booked ${bedsToBook} bed(s) at ${locationData.name}. Confirmation sent to ${mobileNumber}.`,
     });
-    setDialogOpen(false);
-    setMobileNumber('');
-    setBedsToBook(1);
+    handleOpenChange(false);
   };
 
   const handleBedCountChange = (amount: number) => {
@@ -101,7 +115,7 @@ const LocationCard = ({ locationData }) => {
             <span>{occupancyPercentage.toFixed(0)}% Full</span>
           </div>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button className="w-full" disabled={availability === 0}>
               {availability > 0 ? 'Book Now' : 'Fully Booked'}
@@ -111,44 +125,75 @@ const LocationCard = ({ locationData }) => {
             <DialogHeader>
               <DialogTitle>Book Beds at {locationData.name}</DialogTitle>
               <DialogDescription>
-                Select the number of beds to book. Call <a href={`tel:${locationData.phone}`} className="font-semibold text-primary hover:underline">{locationData.phone}</a> for special requests.
+                Follow the steps to complete your booking. Call <a href={`tel:${locationData.phone}`} className="font-semibold text-primary hover:underline">{locationData.phone}</a> for special requests.
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="mobile" className="text-right">
-                  Mobile
-                </Label>
-                <div className="col-span-3">
-                  <Input 
-                    id="mobile" 
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="Your mobile number" 
-                    type="tel"
-                  />
+            {bookingStep === 1 && (
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="beds" className="text-right">
+                    Beds
+                  </Label>
+                  <div className="col-span-3 flex items-center gap-2">
+                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
+                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground col-span-4 text-center">
+                  Maximum available beds: {availability}
                 </div>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="beds" className="text-right">
-                  Beds
-                </Label>
-                <div className="col-span-3 flex items-center gap-2">
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(-1)} disabled={bedsToBook <= 1}>
-                    <Minus className="h-4 w-4" />
-                  </Button>
-                  <Input id="beds" value={bedsToBook} readOnly className="w-16 text-center" />
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleBedCountChange(1)} disabled={bedsToBook >= availability}>
-                    <Plus className="h-4 w-4" />
-                  </Button>
+            )}
+            {bookingStep === 2 && (
+              <div className="grid gap-4 py-4">
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right col-span-4">
+                    You are booking {bedsToBook} bed(s).
+                  </Label>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="mobile" className="text-right">
+                    Mobile
+                  </Label>
+                  <div className="col-span-3">
+                    <Input 
+                      id="mobile" 
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      placeholder="Your mobile number" 
+                      type="tel"
+                    />
+                  </div>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="aadhaar" className="text-right">
+                    Aadhaar
+                  </Label>
+                  <div className="col-span-3">
+                    <Input 
+                      id="aadhaar" 
+                      value={aadhaarNumber}
+                      onChange={(e) => setAadhaarNumber(e.target.value)}
+                      placeholder="Your Aadhaar number" 
+                      type="text"
+                    />
+                  </div>
                 </div>
               </div>
-               <div className="text-sm text-muted-foreground col-span-4 text-center">
-                Maximum available beds: {availability}
-              </div>
-            </div>
+            )}
             <DialogFooter>
-              <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
+                {bookingStep === 1 && <Button onClick={() => setBookingStep(2)}>Next</Button>}
+                {bookingStep === 2 && (
+                    <div className="flex justify-between w-full">
+                        <Button variant="outline" onClick={() => setBookingStep(1)}>Back</Button>
+                        <Button type="submit" onClick={handleBooking}>Confirm Booking</Button>
+                    </div>
+                )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
