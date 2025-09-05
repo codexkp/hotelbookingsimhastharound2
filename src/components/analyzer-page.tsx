@@ -74,10 +74,42 @@ const LocationCard = ({ locationData }) => {
 };
 
 export default function AnalyzerPage() {
+    const groupedLocations = locations.reduce((acc, location) => {
+        const type = location.type;
+        if (!acc[type]) {
+            acc[type] = [];
+        }
+        acc[type].push(location);
+        return acc;
+    }, {} as Record<string, typeof locations>);
+
+    const getIconForType = (type: string) => {
+        switch (type) {
+            case 'Hospital':
+                return <Hospital className="mr-2 h-6 w-6 text-destructive" />;
+            case 'Hotel':
+                return <Building2 className="mr-2 h-6 w-6 text-accent" />;
+            case 'Akhada Tent':
+                return <Tent className="mr-2 h-6 w-6 text-primary" />;
+            default:
+                return null;
+        }
+    }
+
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {locations.map((loc, index) => (
-            <LocationCard key={index} locationData={loc} />
+    <div className="space-y-8">
+        {Object.entries(groupedLocations).map(([type, locs]) => (
+            <div key={type}>
+                <h2 className="mb-4 flex items-center text-2xl font-bold tracking-tight text-foreground">
+                    {getIconForType(type)}
+                    {type}s
+                </h2>
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    {locs.map((loc, index) => (
+                        <LocationCard key={index} locationData={loc} />
+                    ))}
+                </div>
+            </div>
         ))}
     </div>
   );
