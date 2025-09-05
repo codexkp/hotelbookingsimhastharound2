@@ -27,7 +27,7 @@ const initialLocations = [
     id: 2,
     type: 'Hotel',
     name: 'Hotel Prayag Inn',
-    location: 'Civil Lines, Prayagraj',
+    location: 'Civil Lines, Ujjain',
     rooms: {
       ac: { occupied: 20, total: 30 },
       nonAc: { occupied: 40, total: 45 },
@@ -51,7 +51,7 @@ const initialLocations = [
     id: 4,
     type: 'Hotel',
     name: 'Hotel Ganga View',
-    location: 'Sector 10, Near Shastri Bridge',
+    location: 'Near Mahakal Temple, Ujjain',
     rooms: {
       ac: { occupied: 15, total: 25 },
       nonAc: { occupied: 30, total: 50 },
@@ -75,7 +75,7 @@ const initialLocations = [
     id: 6,
     type: 'Hotel',
     name: 'Hotel Triveni Palace',
-    location: 'Leader Road, Prayagraj',
+    location: 'Leader Road, Ujjain',
     rooms: {
       ac: { occupied: 10, total: 20 },
       nonAc: { occupied: 25, total: 30 },
@@ -99,7 +99,7 @@ const initialLocations = [
     id: 8,
     type: 'Hotel',
     name: 'Hotel Kumbh Residency',
-    location: 'MG Marg, Civil Lines',
+    location: 'MG Marg, Ujjain',
     rooms: {
       ac: { occupied: 25, total: 40 },
       nonAc: { occupied: 50, total: 60 },
@@ -123,7 +123,7 @@ const initialLocations = [
     id: 10,
     type: 'Hotel',
     name: 'Hotel Sangam Paradise',
-    location: 'Near High Court, Prayagraj',
+    location: 'Near Harsiddhi Temple, Ujjain',
     rooms: {
       ac: { occupied: 5, total: 15 },
       nonAc: { occupied: 10, total: 20 },
